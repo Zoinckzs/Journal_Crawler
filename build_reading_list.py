@@ -86,8 +86,6 @@ TOPIC_TINT = {
 }
 DEFAULT_TINT = "#ebebe8"
 
-LINK_PREF = "pubmed"   # set by --link
-
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 USER_AGENT = "build_reading_list/1.0 (personal reading list; stdlib urllib)"
 
@@ -211,13 +209,8 @@ def fetch_records(pmids):
             "pmid": pmid,
             "kind": kind,
             "date": date,
-            "pubmed_url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
-            "doi_url": f"https://doi.org/{doi}" if doi else "",
-            # Nature deposits DOIs into PubMed before registering them with
-            # Crossref, so doi.org 404s on fresh content. nature.com serves the
-            # suffix directly and does not depend on DOI registration.
-            "pub_url": (f"https://www.nature.com/articles/{doi.split('/',1)[1]}"
-                        if doi.startswith("10.1038/") else ""),
+            "url": (f"https://doi.org/{doi}" if doi
+                    else f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"),
         })
     return out
 
@@ -268,9 +261,6 @@ li:first-child{border-top:none}
 a.t{color:var(--link);text-decoration:none;font-weight:500}
 a.t:hover{text-decoration:underline}
 .by{color:var(--faint);font-size:.8rem;margin-top:.15rem}
-.alt{font-size:.72rem;margin-left:.45rem;white-space:nowrap}
-.alt a{color:var(--faint);text-decoration:none;border-bottom:1px dotted var(--rule)}
-.alt a:hover{color:var(--ink)}
 .tag{display:inline-block;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;
  color:var(--faint);border:1px solid var(--rule);border-radius:2px;padding:0 .3rem;margin-left:.35rem;
  vertical-align:.08em}
@@ -300,20 +290,9 @@ def slug(s):
 
 
 def render_item(rec):
-    primary = rec["doi_url"] if (LINK_PREF == "doi" and rec["doi_url"]) else rec["pubmed_url"]
-    bits = [f'<li><a class="t" href="{esc(primary)}">{esc(rec["title"])}</a>']
+    bits = [f'<li><a class="t" href="{esc(rec["url"])}">{esc(rec["title"])}</a>']
     if rec["kind"]:
         bits.append(f'<span class="tag">{esc(rec["kind"])}</span>')
-    alts = []
-    if LINK_PREF != "doi":
-        if rec["doi_url"]:
-            alts.append(f'<a href="{esc(rec["doi_url"])}">doi</a>')
-        if rec["pub_url"]:
-            alts.append(f'<a href="{esc(rec["pub_url"])}">publisher</a>')
-    else:
-        alts.append(f'<a href="{esc(rec["pubmed_url"])}">pubmed</a>')
-    if alts:
-        bits.append('<span class="alt">' + " &middot; ".join(alts) + "</span>")
     line = " &middot; ".join(x for x in (esc(rec["byline"]), esc(rec["date"])) if x)
     if line:
         bits.append(f'<div class="by">{line}</div>')
@@ -361,12 +340,10 @@ def render(groups, days, grouping, wildcard_notes):
  &middot; built {esc(now)}</p>
 <nav>{nav}</nav>
 {"".join(body)}
-<footer>Records from the NLM PubMed database via E-utilities. Titles link to the
-PubMed record, which always resolves; the secondary links go to doi.org and, for
-Nature content, to the publisher. A DOI held by PubMed is not always registered
-with Crossref yet, so doi.org can return &ldquo;DOI not found&rdquo; on items
-published in the last few days. Abstracts are the publisher-deposited text as
-held by PubMed.</footer>
+<footer>Records from the NLM PubMed database via E-utilities. Links resolve through
+doi.org where a DOI is indexed, otherwise to the PubMed record. Abstracts are the
+publisher-deposited text as held by PubMed. Indexing lags publication by roughly
+one to three days, and non-research content is largely not indexed.</footer>
 </div></body></html>
 """
 
@@ -403,9 +380,6 @@ def main():
     p.add_argument("--out", default="reading_list.html")
     p.add_argument("--check", action="store_true",
                    help="verify every configured journal name resolves, then exit")
-    p.add_argument("--link", choices=("pubmed", "doi"), default="pubmed",
-                   help="what the title links to; pubmed always resolves, "
-                        "doi.org 404s on content whose DOI is not yet registered")
     p.add_argument("--seed", type=int, help="fix the wildcard roll, for reproducibility")
     args = p.parse_args()
 
@@ -430,9 +404,6 @@ def main():
         print("All journal names resolve." if not bad
               else f"{bad} name(s) returned nothing — check the NLM abbreviation.")
         return 0
-
-    global LINK_PREF
-    LINK_PREF = args.link
 
     rng = random.Random(args.seed)
     journals = list(CORE_JOURNALS)
