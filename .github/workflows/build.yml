@@ -1,0 +1,45 @@
+name: Build reading list
+
+on:
+  # Sunday 10:17 UTC — 05:17 Eastern in winter, 06:17 in summer.
+  # Off-peak and off the hour, which is when Actions schedules get delayed.
+  schedule:
+    - cron: "17 10 * * 0"
+  # Gives you a "Run workflow" button in the Actions tab, phone included.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the page
+        env:
+          # Optional. Only raises the PubMed rate limit. Works fine unset.
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+        run: |
+          mkdir -p docs
+          python3 build_reading_list.py \
+            --days 7 \
+            --wildcards 1 \
+            --noindex \
+            --out docs/index.html
+          printf 'User-agent: *\nDisallow: /\n' > docs/robots.txt
+          # Stops Pages running the file through Jekyll, which mangles some HTML.
+          touch docs/.nojekyll
+
+      - name: Commit the result
+        run: |
+          git config user.name  "reading-list bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/index.html docs/robots.txt docs/.nojekyll
+          git diff --staged --quiet || git commit -m "Reading list $(date -u +%Y-%m-%d)"
+          git push
