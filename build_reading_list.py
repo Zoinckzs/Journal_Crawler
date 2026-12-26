@@ -52,16 +52,36 @@ CORE_JOURNALS = [
     ("Science",         "Science",                 "General science"),
     ("PNAS",            "Proc Natl Acad Sci U S A","General science"),
     ("Cell",            "Cell",                    "Molecular & cell biology"),
-    ("The Lancet",      "Lancet",                  "Clinical medicine"),
-    ("NEJM",            "N Engl J Med",            "Clinical medicine"),
+    ("Nucleic Acids Research",       "Nucleic Acids Res",       "Molecular & cell biology"),
+   # ("The Lancet",      "Lancet",                  "Clinical medicine"),
+   # ("NEJM",            "N Engl J Med",            "Clinical medicine"),
+    ("Trends in Biotechnology",      "Trends Biotechnol",      "Review-length, your field one step out"),
+    ("Biotechnology & Bioengineering","Biotechnol Bioeng",     "Upstream/bioprocess engineering"),
+    ("mAbs",                          "MAbs",                  "Antibody engineering and manufacture"),
+    ("Nature Methods",                "Nat Methods",           "Method development across biology"),
+    ("Methods in Enzymology",                "Methods Enzymol",       "Method development across biology"),
+    #("eLife",                         "Elife",                 "Broad biology, open review"),
+    #("PLoS Biology",                  "PLoS Biol",             "Broad biology, essay-friendly"),
+    #("Protein Science",               "Protein Sci",           "Protein folding, stability, structure"),
+    #("Nature Machine Intelligence",   "Nat Mach Intell",       "ML with a legible framing"),
+    #("Patterns",                      "Patterns (N Y)",        "Data science, information structure"),
+    #("Entropy",                       "Entropy (Basel)",       "Information theory, statistical mechanics"),
+    #("Nature Physics",                "Nat Phys",              "Physics written for physicists, not specialists"),
+    #("Reports on Progress in Physics","Rep Prog Phys",         "Long-form physics reviews"),
+    #("Chaos",                         "Chaos",                 "Nonlinear dynamics, complex systems"),
+    #("Nature Astronomy",              "Nat Astron",            "Cosmology and astrophysics"),
+    ("Nature Reviews Molecular Cell Biology", "Nat Rev Mol Cell Biol", "Synthesis over primary data"),
+    #("Journal of Biological Chemistry","J Biol Chem",          "Mechanistic biochemistry"),
 ]
 
 # Rolled at random by the wildcard feature. Each is adjacent to your usual
 # reading — close enough to be readable, far enough to be unfamiliar.
 WILDCARD_POOL = [
-    ("Trends in Biotechnology",      "Trends Biotechnol",      "Review-length, your field one step out"),
-    ("Biotechnology & Bioengineering","Biotechnol Bioeng",     "Upstream/bioprocess engineering"),
-    ("mAbs",                          "MAbs",                  "Antibody engineering and manufacture"),
+    ("The Lancet",      "Lancet",                  "Clinical medicine"),
+    ("NEJM",            "N Engl J Med",            "Clinical medicine"),  
+  # ("Trends in Biotechnology",      "Trends Biotechnol",      "Review-length, your field one step out"),
+    #("Biotechnology & Bioengineering","Biotechnol Bioeng",     "Upstream/bioprocess engineering"),
+    #("mAbs",                          "MAbs",                  "Antibody engineering and manufacture"),
     ("Nature Methods",                "Nat Methods",           "Method development across biology"),
     ("eLife",                         "Elife",                 "Broad biology, open review"),
     ("PLoS Biology",                  "PLoS Biol",             "Broad biology, essay-friendly"),
@@ -73,18 +93,18 @@ WILDCARD_POOL = [
     ("Reports on Progress in Physics","Rep Prog Phys",         "Long-form physics reviews"),
     ("Chaos",                         "Chaos",                 "Nonlinear dynamics, complex systems"),
     ("Nature Astronomy",              "Nat Astron",            "Cosmology and astrophysics"),
-    ("Nature Reviews Molecular Cell Biology", "Nat Rev Mol Cell Biol", "Synthesis over primary data"),
+    #("Nature Reviews Molecular Cell Biology", "Nat Rev Mol Cell Biol", "Synthesis over primary data"),
     ("Journal of Biological Chemistry","J Biol Chem",          "Mechanistic biochemistry"),
 ]
 
-# Muted background wash per topic. Deliberately dull.
-TOPIC_TINT = {
-    "General science":          "#eceee8",
-    "Molecular & cell biology": "#e9ece9",
-    "Clinical medicine":        "#ece9e6",
-    "Wildcard":                 "#eae9ed",
+# Background wash and accent per topic. Soft, but actually distinguishable.
+TOPIC_COLORS = {
+    "General science":          ("#e4ecf3", "#3f6382"),   # dusty blue
+    "Molecular & cell biology": ("#e4efe4", "#45714c"),   # sage
+    "Clinical medicine":        ("#f4e8e0", "#8d5942"),   # warm clay
+    "Wildcard":                 ("#ece4f1", "#6a4d82"),   # soft plum
 }
-DEFAULT_TINT = "#ebebe8"
+DEFAULT_COLORS = ("#efeae1", "#6b6256")                   # sand
 
 LINK_PREF = "pubmed"   # set by --link
 
@@ -246,43 +266,46 @@ def collect(journals, days, per_journal, verbose=True):
 # --------------------------------------------------------------------------
 
 CSS = """
-:root{--ink:#24231f;--faint:#6d6a62;--rule:#cfccc2;--paper:#f5f3ed;--link:#3a4a63;}
+:root{--ink:#23221e;--faint:#6b6760;--rule:#d3cfc4;--paper:#faf7f0;--link:#38506b;}
 *{box-sizing:border-box}
 body{margin:0;padding:2.2rem 1.2rem 5rem;background:var(--paper);color:var(--ink);
  font:16px/1.55 Charter,"Bitstream Charter","Iowan Old Style",Georgia,serif;}
 .wrap{max-width:46rem;margin:0 auto}
 header{border-bottom:2px solid var(--ink);padding-bottom:.5rem;margin-bottom:.6rem}
+nav a:nth-child(odd){color:#3f6382}
 h1{font-size:1.45rem;margin:0;letter-spacing:.01em;font-weight:600}
 .meta{color:var(--faint);font-size:.8rem;margin:.35rem 0 2rem}
 .meta a{color:var(--faint)}
 nav{font-size:.82rem;margin:-1.4rem 0 2rem;color:var(--faint)}
 nav a{color:var(--link);text-decoration:none;border-bottom:1px dotted var(--rule)}
 nav a:hover{border-bottom-style:solid}
-section{background:var(--tint,#ebebe8);border:1px solid var(--rule);border-radius:2px;
+section{background:var(--tint,#efeae1);border:1px solid rgba(0,0,0,.07);
+ border-left:4px solid var(--accent,#6b6256);border-radius:3px;
  padding:1rem 1.15rem .4rem;margin:0 0 1.6rem}
-h2{font-size:1rem;margin:0 0 .15rem;font-weight:600;letter-spacing:.02em}
+h2{font-size:1.02rem;margin:0 0 .15rem;font-weight:600;letter-spacing:.02em;
+ color:var(--accent,#23221e)}
 .sub{color:var(--faint);font-size:.76rem;margin:0 0 .85rem}
 ul{list-style:none;margin:0;padding:0}
-li{padding:.5rem 0;border-top:1px solid var(--rule)}
+li{padding:.5rem 0;border-top:1px solid rgba(0,0,0,.08)}
 li:first-child{border-top:none}
-a.t{color:var(--link);text-decoration:none;font-weight:500}
+a.t{color:var(--accent,var(--link));text-decoration:none;font-weight:500}
 a.t:hover{text-decoration:underline}
 .by{color:var(--faint);font-size:.8rem;margin-top:.15rem}
 .alt{font-size:.72rem;margin-left:.45rem;white-space:nowrap}
 .alt a{color:var(--faint);text-decoration:none;border-bottom:1px dotted var(--rule)}
 .alt a:hover{color:var(--ink)}
 .tag{display:inline-block;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;
- color:var(--faint);border:1px solid var(--rule);border-radius:2px;padding:0 .3rem;margin-left:.35rem;
- vertical-align:.08em}
+ color:var(--accent,var(--faint));border:1px solid currentColor;opacity:.65;border-radius:2px;
+ padding:0 .3rem;margin-left:.35rem;vertical-align:.08em}
 details{margin-top:.3rem}
-summary{cursor:pointer;color:var(--faint);font-size:.8rem;list-style:none;display:inline-block;
- user-select:none}
+summary{cursor:pointer;color:var(--accent,var(--faint));font-size:.8rem;list-style:none;
+ display:inline-block;user-select:none;padding:.3rem .2rem .3rem 0}
 summary::-webkit-details-marker{display:none}
 summary::before{content:"\\25B8  ";font-size:.75rem}
 details[open] summary::before{content:"\\25BE  "}
 summary:hover{color:var(--ink)}
 .abs{font-size:.88rem;color:#3b3934;margin:.45rem 0 .3rem;padding-left:.9rem;
- border-left:2px solid var(--rule);white-space:pre-wrap}
+ border-left:2px solid var(--accent);opacity:.95;white-space:pre-wrap}
 .empty{color:var(--faint);font-size:.85rem;padding:.2rem 0 .8rem}
 footer{color:var(--faint);font-size:.76rem;border-top:1px solid var(--rule);
  margin-top:2.5rem;padding-top:.7rem}
@@ -304,6 +327,7 @@ def render_item(rec):
     bits = [f'<li><a class="t" href="{esc(primary)}">{esc(rec["title"])}</a>']
     if rec["kind"]:
         bits.append(f'<span class="tag">{esc(rec["kind"])}</span>')
+
     alts = []
     if LINK_PREF != "doi":
         if rec["doi_url"]:
@@ -312,11 +336,14 @@ def render_item(rec):
             alts.append(f'<a href="{esc(rec["pub_url"])}">publisher</a>')
     else:
         alts.append(f'<a href="{esc(rec["pubmed_url"])}">pubmed</a>')
-    if alts:
-        bits.append('<span class="alt">' + " &middot; ".join(alts) + "</span>")
+
     line = " &middot; ".join(x for x in (esc(rec["byline"]), esc(rec["date"])) if x)
+    if alts:
+        line += ('  <span class="alt">' if line else '<span class="alt">') \
+                + " &middot; ".join(alts) + "</span>"
     if line:
         bits.append(f'<div class="by">{line}</div>')
+
     if rec["abstract"]:
         bits.append(
             "<details><summary>abstract</summary>"
@@ -336,12 +363,13 @@ def render(groups, days, grouping, wildcard_notes, noindex=False):
 
     body = []
     for name, topic, recs in groups:
-        tint = TOPIC_TINT.get(topic, DEFAULT_TINT)
+        tint, accent = TOPIC_COLORS.get(topic, DEFAULT_COLORS)
         note = wildcard_notes.get(name)
         sub = f"{topic} &middot; {len(recs)} item{'' if len(recs)==1 else 's'}"
         if note:
             sub = f"Wildcard &middot; {esc(note)} &middot; {len(recs)} item{'' if len(recs)==1 else 's'}"
-        body.append(f'<section id="{slug(name)}" style="--tint:{tint}">')
+        body.append(f'<section id="{slug(name)}" '
+                    f'style="--tint:{tint};--accent:{accent}">')
         body.append(f"<h2>{esc(name)}</h2>")
         body.append(f'<p class="sub">{sub}</p>')
         if recs:
